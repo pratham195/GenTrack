@@ -1,0 +1,183 @@
+@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap");
+
+body { background: #f4f7f9; }
+
+.pa-root {
+  min-height: 100vh;
+  background: #f4f7f9;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+  position: relative;
+  font-family: "Rajdhani", sans-serif;
+  color: #1a202c;
+}
+
+.pa-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(26,153,128,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26,153,128,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.pa-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+}
+
+.pa-back {
+  background: none;
+  border: none;
+  color: #718096;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 2rem;
+  transition: color 0.2s;
+}
+.pa-back:hover { color: #1a9980; }
+
+.pa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.pa-logo { display: flex; align-items: center; gap: 0.75rem; }
+.pa-pill { font-size: 2rem; line-height: 1; }
+.pa-brand { font-family: "Share Tech Mono", monospace; font-size: 1.3rem; letter-spacing: 0.2em; color: #1a9980; line-height: 1.1; }
+.pa-role { font-size: 0.68rem; letter-spacing: 0.16em; color: #718096; }
+
+.pa-public-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f0fff4;
+  border: 1px solid #9ae6b4;
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: #276749;
+}
+
+.pa-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #276749;
+  animation: blink 2s infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.pa-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  background: #ffffff;
+}
+
+.pa-tab {
+  background: transparent;
+  border: none;
+  color: #718096;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.pa-tab:first-child { border-right: 1px solid #e2e8f0; }
+.pa-tab--active { background: #f0fff4; color: #1a9980; }
+.pa-tab:hover:not(.pa-tab--active) { background: #f7fafc; color: #4a5568; }
+
+.pa-message {
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+.pa-message--error { background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; }
+.pa-message--success { background: #f0fff4; border: 1px solid #9ae6b4; color: #276749; }
+
+.pa-form { display: flex; flex-direction: column; gap: 1.1rem; }
+.pa-form-title { font-size: 1.6rem; font-weight: 700; color: #1a202c; margin: 0; }
+.pa-form-sub { font-size: 0.92rem; color: #718096; line-height: 1.6; margin: -0.4rem 0 0; }
+
+.pa-field { display: flex; flex-direction: column; gap: 0.4rem; }
+.pa-label { font-size: 0.67rem; letter-spacing: 0.14em; color: #1a9980; font-family: "Share Tech Mono", monospace; }
+
+.pa-input {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 0.7rem 0.9rem;
+  color: #1a202c;
+  font-family: "Rajdhani", sans-serif;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+}
+.pa-input::placeholder { color: #a0aec0; }
+.pa-input:focus { border-color: #1a9980; background: #f0fff4; }
+
+.pa-select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23718096' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.pa-select option { background: #ffffff; color: #1a202c; }
+
+.pa-submit {
+  background: #1a9980;
+  border: none;
+  color: #ffffff;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  padding: 1rem 2rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+  margin-top: 0.25rem;
+}
+.pa-submit:hover:not(:disabled) { background: #158a72; }
+.pa-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.pa-switch { text-align: center; font-size: 0.9rem; color: #718096; margin: 0; }
+.pa-switch-link {
+  background: none;
+  border: none;
+  color: #1a9980;
+  cursor: pointer;
+  font-family: "Rajdhani", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0;
+  transition: color 0.2s;
+}
+.pa-switch-link:hover { color: #158a72; }

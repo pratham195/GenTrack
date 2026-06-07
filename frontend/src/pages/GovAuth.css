@@ -1,0 +1,182 @@
+@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap");
+
+body { background: #f4f7f9; }
+
+.ga-root {
+  min-height: 100vh;
+  background: #f4f7f9;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+  position: relative;
+  font-family: "Rajdhani", sans-serif;
+  color: #1a202c;
+}
+
+.ga-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(183,134,10,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(183,134,10,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.ga-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 820px;
+}
+
+.ga-back {
+  background: none;
+  border: none;
+  color: #718096;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 2rem;
+  transition: color 0.2s;
+}
+.ga-back:hover { color: #b7860a; }
+
+.ga-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.ga-logo { display: flex; align-items: center; gap: 0.75rem; }
+.ga-hex { font-size: 2rem; color: #b7860a; line-height: 1; }
+.ga-brand { font-family: "Share Tech Mono", monospace; font-size: 1.4rem; letter-spacing: 0.2em; color: #b7860a; line-height: 1.1; }
+.ga-role { font-size: 0.7rem; letter-spacing: 0.18em; color: #718096; }
+
+.ga-ca-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f0fff4;
+  border: 1px solid #9ae6b4;
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: #276749;
+}
+
+.ga-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #276749;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.ga-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  background: #ffffff;
+}
+
+.ga-tab {
+  background: transparent;
+  border: none;
+  color: #718096;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.ga-tab:first-child { border-right: 1px solid #e2e8f0; }
+.ga-tab--active { background: #fffbeb; color: #b7860a; }
+.ga-tab:hover:not(.ga-tab--active) { background: #f7fafc; color: #4a5568; }
+
+.ga-message {
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+.ga-message--error { background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; }
+.ga-message--success { background: #f0fff4; border: 1px solid #9ae6b4; color: #276749; }
+
+.ga-form { display: flex; flex-direction: column; gap: 1.1rem; }
+.ga-form-title { font-size: 1.4rem; font-weight: 700; color: #1a202c; }
+.ga-form-sub { font-size: 0.9rem; color: #718096; margin-top: -0.5rem; line-height: 1.6; }
+
+.ga-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 560px) { .ga-row { grid-template-columns: 1fr; } }
+
+.ga-field { display: flex; flex-direction: column; gap: 0.4rem; }
+.ga-label { font-size: 0.68rem; letter-spacing: 0.14em; color: #718096; font-family: "Share Tech Mono", monospace; }
+
+.ga-input {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 0.65rem 0.85rem;
+  color: #1a202c;
+  font-family: "Rajdhani", sans-serif;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ga-input::placeholder { color: #a0aec0; }
+.ga-input:focus { border-color: #b7860a; background: #fffbeb; }
+
+.ga-select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23718096' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.ga-select option { background: #ffffff; color: #1a202c; }
+
+.ga-ca-note {
+  font-size: 0.82rem;
+  color: #718096;
+  background: #fffbeb;
+  border: 1px solid #f6e05e;
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  line-height: 1.6;
+}
+
+.ga-submit {
+  background: #b7860a;
+  border: none;
+  color: #ffffff;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  padding: 0.9rem 2rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+  margin-top: 0.5rem;
+  align-self: flex-start;
+}
+.ga-submit:hover:not(:disabled) { background: #9a6f08; }
+.ga-submit:disabled { opacity: 0.5; cursor: not-allowed; }

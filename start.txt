@@ -1,0 +1,127 @@
+
+Terminal 1 — MongoDB
+
+bash
+sudo mongod --fork --logpath /var/log/mongodb/mongod.log --dbpath /var/lib/mongodb
+Terminal 2 — Fabric CA
+
+bash
+export PATH=$PATH:~/gentrack/fabric-samples/bin
+export DOCKER_SOCK=/var/run/docker.sock
+cd ~/gentrack/fabric-samples/test-network
+docker start ca_org1 ca_org2 ca_orderer peer0.org1.example.com peer0.org2.example.com orderer.example.com
+If don't exist (fresh start):
+
+bash
+cd ~/gentrack/fabric-samples/test-network
+./network.sh up -ca
+Terminal 3 — Main Backend
+
+bash
+cd ~/gentrack/backend
+npm run dev
+Terminal 4 — Admin Server
+
+bash
+cd ~/gentrack/backend
+node admin-server.js
+Terminal 5 — Frontend
+
+bash
+cd ~/gentrack/frontend
+npm start
+Then for Admin Panel — open in browser:
+
+bash
+cd ~/gentrack/backend
+npx serve -l 3001 .
+Open http://localhost:3001/admin-panel.html
+
+The order matters — always MongoDB first, then Fabric, then backend, then frontend.
+docker ps -a | grep ca
+
+
+mongosh
+use gentrack
+db.users.find().pretty()
+
+sudo lsof -i :27017
+You'll see it's already running. Just go ahead and start your backend directly:
+bashcd ~/gentrack/backend
+npm run dev
+
+
+
+const ADMIN = {
+  username: "gentrack_admin",
+  password: "Admin@Gentrack2025", // change this to whatever you want
+};
+
+
+
+
+
+
+
+
+
+
+chaincode 
+cd ~/gentrack/fabric-samples/test-network
+export PATH=$PATH:~/gentrack/fabric-samples/bin
+export FABRIC_CFG_PATH=$HOME/gentrack/fabric-samples/config/
+
+# Set org1 env
+export CORE_PEER_TLS_ENABLED=true
+export CORE_PEER_LOCALMSPID="Org1MSP"
+export CORE_PEER_TLS_ROOTCERT_FILE=$HOME/gentrack/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/tlsca/tlsca.org1.example.com-cert.pem
+export CORE_PEER_MSPCONFIGPATH=$HOME/gentrack/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp
+export CORE_PEER_ADDRESS=localhost:7051
+
+# Query a batch directly from the blockchain
+peer chaincode query -C mychannel -n gentrack -c '{"function":"QueryBatch","Args":["YOUR-BATCH-ID"]}'
+
+
+
+
+
+
+
+
+
+
+
+
+
+Every day startup:
+Terminal 1 — MongoDB
+bash
+sudo mongod --fork --logpath /var/log/mongodb/mongod.log --dbpath /var/lib/mongodb
+Terminal 2 — Fabric (just restart containers)
+bash
+docker start ca_org1 ca_org2 ca_orderer peer0.org1.example.com peer0.org2.example.com orderer.example.com
+Terminal 3 — Main Backend
+bash
+cd ~/gentrack/backend
+npm run dev
+Terminal 4 — Admin Server
+bash
+cd ~/gentrack/backend
+node admin-server.js
+Terminal 5 — Admin Panel
+bash
+cd ~/gentrack/backend
+npx serve -l 3001 .
+Terminal 6 — Frontend
+bash
+cd ~/gentrack/frontend
+npm start
+
+test docker
+docker ps
+
+blockchain records
+configtxlator proto_decode --input mychannel.block --type common.Block | jq .
+
+"gentrack_admin",
+password: "Admin@Gentrack2025", 

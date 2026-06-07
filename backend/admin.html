@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENTRACK — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080b0f;
+      --surface: #0f1318;
+      --border: rgba(255,255,255,0.07);
+      --red: #e05252;
+      --red-dim: rgba(224,82,82,0.12);
+      --green: #52e09b;
+      --green-dim: rgba(82,224,155,0.1);
+      --gold: #c8a03c;
+      --gold-dim: rgba(200,160,60,0.1);
+      --text: #e0e0e0;
+      --muted: #555;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+    }
+
+    /* ── SCAN LINES OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── LOGIN SCREEN ── */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      border: 1px solid var(--red);
+      border-radius: 2px;
+      padding: 3rem 2.5rem;
+      background: var(--surface);
+      box-shadow: 0 0 60px rgba(224,82,82,0.08);
+    }
+
+    .login-skull {
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      filter: grayscale(0.3);
+    }
+
+    .login-title {
+      font-family: var(--sans);
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--red);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+    }
+
+    .login-sub {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      margin-bottom: 2.5rem;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.2rem; }
+
+    .field label {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      color: var(--red);
+    }
+
+    .field input {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 2px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    .field input:focus { border-color: var(--red); }
+    .field input::placeholder { color: #333; }
+
+    .login-error {
+      background: var(--red-dim);
+      border: 1px solid rgba(224,82,82,0.3);
+      border-radius: 2px;
+      padding: 0.6rem 1rem;
+      font-size: 0.78rem;
+      color: var(--red);
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .btn-login {
+      width: 100%;
+      background: var(--red-dim);
+      border: 1px solid var(--red);
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      padding: 0.85rem;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    .btn-login:hover { background: rgba(224,82,82,0.2); }
+    .btn-login:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── ADMIN PANEL ── */
+    #admin-panel { display: none; }
+
+    /* Header */
+    .admin-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 1rem; }
+
+    .header-brand {
+      font-family: var(--sans);
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--red);
+      letter-spacing: 0.1em;
+    }
+
+    .header-badge {
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      padding: 3px 10px;
+      background: var(--red-dim);
+      border: 1px solid rgba(224,82,82,0.3);
+      color: var(--red);
+      border-radius: 2px;
+    }
+
+    .btn-logout {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+    /* Main content */
+    .admin-main { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .stat-label { font-size: 0.62rem; letter-spacing: 0.15em; color: var(--muted); margin-bottom: 0.5rem; }
+    .stat-value { font-family: var(--sans); font-size: 2rem; font-weight: 800; color: var(--text); }
+    .stat-value.red { color: var(--red); }
+    .stat-value.green { color: var(--green); }
+    .stat-value.gold { color: var(--gold); }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 0.6rem 1rem;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus { border-color: var(--red); }
+    .search-input::placeholder { color: #333; }
+
+    .filter-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 0.6rem 1rem;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .filter-select option { background: #1a1c22; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead { background: rgba(255,255,255,0.02); }
+
+    th {
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.85rem 1rem;
+      font-size: 0.82rem;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .role-badge {
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      padding: 2px 8px;
+      border-radius: 2px;
+      text-transform: uppercase;
+    }
+
+    .role-government { background: var(--gold-dim); border: 1px solid rgba(200,160,60,0.3); color: var(--gold); }
+    .role-patient    { background: rgba(82,160,224,0.1); border: 1px solid rgba(82,160,224,0.3); color: #52a0e0; }
+    .role-distributor{ background: rgba(160,82,224,0.1); border: 1px solid rgba(160,82,224,0.3); color: #a052e0; }
+    .role-admin      { background: var(--red-dim); border: 1px solid rgba(224,82,82,0.3); color: var(--red); }
+
+    .ca-status {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+    }
+
+    .ca-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .ca-dot.granted { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .ca-dot.pending { background: var(--gold); box-shadow: 0 0 6px var(--gold); animation: blink 2s infinite; }
+    .ca-dot.na      { background: var(--muted); }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .actions { display: flex; gap: 0.5rem; }
+
+    .btn-action {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+      border: 1px solid;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-grant  { background: var(--green-dim); border-color: rgba(82,224,155,0.4); color: var(--green); }
+    .btn-grant:hover  { background: rgba(82,224,155,0.2); }
+    .btn-revoke { background: var(--gold-dim); border-color: rgba(200,160,60,0.4); color: var(--gold); }
+    .btn-revoke:hover { background: rgba(200,160,60,0.2); }
+    .btn-delete { background: var(--red-dim); border-color: rgba(224,82,82,0.3); color: var(--red); }
+    .btn-delete:hover { background: rgba(224,82,82,0.2); }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      padding: 0.75rem 1.5rem;
+      border-radius: 2px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.error { border-color: var(--red); color: var(--red); }
+
+    @media (max-width: 768px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .admin-main { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-skull">🔐</div>
+    <div class="login-title">ADMIN ACCESS</div>
+    <div class="login-sub">GENTRACK SYSTEM — RESTRICTED</div>
+    <div class="login-error" id="login-error"></div>
+    <div class="field">
+      <label>USERNAME</label>
+      <input type="text" id="username" placeholder="admin username" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>PASSWORD</label>
+      <input type="password" id="password" placeholder="••••••••••••" />
+    </div>
+    <button class="btn-login" id="login-btn" onclick="doLogin()">ACCESS SYSTEM</button>
+  </div>
+</div>
+
+<!-- ── ADMIN PANEL ── -->
+<div id="admin-panel">
+  <header class="admin-header">
+    <div class="header-left">
+      <div class="header-brand">⬡ GENTRACK</div>
+      <div class="header-badge">ADMIN CONSOLE</div>
+    </div>
+    <button class="btn-logout" onclick="logout()">LOGOUT</button>
+  </header>
+
+  <main class="admin-main">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">TOTAL USERS</div>
+        <div class="stat-value" id="stat-total">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">GOV OFFICERS</div>
+        <div class="stat-value gold" id="stat-gov">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">CA PENDING</div>
+        <div class="stat-value red" id="stat-pending">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">CA GRANTED</div>
+        <div class="stat-value green" id="stat-granted">—</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <input class="search-input" type="text" id="search-input" placeholder="Search by name, email, badge ID..." oninput="filterUsers()" />
+      <select class="filter-select" id="role-filter" onchange="filterUsers()">
+        <option value="">ALL ROLES</option>
+        <option value="government">GOVERNMENT</option>
+        <option value="patient">PATIENT</option>
+        <option value="distributor">DISTRIBUTOR</option>
+      </select>
+      <select class="filter-select" id="ca-filter" onchange="filterUsers()">
+        <option value="">ALL CA STATUS</option>
+        <option value="pending">CA PENDING</option>
+        <option value="granted">CA GRANTED</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>NAME</th>
+            <th>EMAIL</th>
+            <th>ROLE</th>
+            <th>BADGE ID</th>
+            <th>DEPARTMENT</th>
+            <th>CA STATUS</th>
+            <th>REGISTERED</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API = "http://localhost:5001";
+  let token = localStorage.getItem("admin_token");
+  let allUsers = [];
+
+  // Auto-login if token exists
+  if (token) showPanel();
+
+  async function doLogin() {
+    const btn = document.getElementById("login-btn");
+    const err = document.getElementById("login-error");
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+
+    btn.disabled = true;
+    btn.textContent = "AUTHENTICATING...";
+    err.style.display = "none";
+
+    try {
+      const res = await fetch(`${API}/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      token = data.token;
+      localStorage.setItem("admin_token", token);
+      showPanel();
+    } catch (e) {
+      err.textContent = e.message;
+      err.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "ACCESS SYSTEM";
+    }
+  }
+
+  // Enter key on login
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && document.getElementById("login-screen").style.display !== "none") {
+      doLogin();
+    }
+  });
+
+  function showPanel() {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("admin-panel").style.display = "block";
+    loadUsers();
+  }
+
+  function logout() {
+    localStorage.removeItem("admin_token");
+    token = null;
+    document.getElementById("login-screen").style.display = "flex";
+    document.getElementById("admin-panel").style.display = "none";
+  }
+
+  async function loadUsers() {
+    try {
+      const res = await fetch(`${API}/admin/users`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.status === 401) { logout(); return; }
+      allUsers = await res.json();
+      updateStats();
+      renderUsers(allUsers);
+    } catch {
+      showToast("Failed to load users", true);
+    }
+  }
+
+  function updateStats() {
+    const gov = allUsers.filter(u => u.role === "government");
+    const pending = gov.filter(u => !u.caEnrolled);
+    const granted = gov.filter(u => u.caEnrolled);
+    document.getElementById("stat-total").textContent = allUsers.length;
+    document.getElementById("stat-gov").textContent = gov.length;
+    document.getElementById("stat-pending").textContent = pending.length;
+    document.getElementById("stat-granted").textContent = granted.length;
+  }
+
+  function filterUsers() {
+    const search = document.getElementById("search-input").value.toLowerCase();
+    const role = document.getElementById("role-filter").value;
+    const ca = document.getElementById("ca-filter").value;
+
+    let filtered = allUsers.filter(u => {
+      const matchSearch = !search ||
+        u.fullName?.toLowerCase().includes(search) ||
+        u.email?.toLowerCase().includes(search) ||
+        u.badgeId?.toLowerCase().includes(search);
+      const matchRole = !role || u.role === role;
+      const matchCA = !ca ||
+        (ca === "pending" && !u.caEnrolled && u.role === "government") ||
+        (ca === "granted" && u.caEnrolled);
+      return matchSearch && matchRole && matchCA;
+    });
+
+    renderUsers(filtered);
+  }
+
+  function renderUsers(users) {
+    const tbody = document.getElementById("users-tbody");
+    if (users.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">NO USERS FOUND</div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = users.map(u => {
+      const isGov = u.role === "government";
+      const caHtml = isGov
+        ? u.caEnrolled
+          ? `<div class="ca-status"><div class="ca-dot granted"></div> GRANTED</div>`
+          : `<div class="ca-status"><div class="ca-dot pending"></div> PENDING</div>`
+        : `<div class="ca-status"><div class="ca-dot na"></div> N/A</div>`;
+
+      const caBtn = isGov
+        ? u.caEnrolled
+          ? `<button class="btn-action btn-revoke" onclick="revokeCA('${u._id}')">REVOKE CA</button>
+             <a class="btn-action btn-grant" href="http://localhost:5001/admin/users/${u._id}/cert" 
+                onclick="addAuthHeader(event, this)" style="text-decoration:none">⬇ CERT</a>`
+          : `<button class="btn-action btn-grant" onclick="grantCA('${u._id}')">GRANT CA</button>`
+        : "";
+
+      const date = new Date(u.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+      return `
+        <tr>
+          <td>${u.fullName}</td>
+          <td style="color:#888">${u.email}</td>
+          <td><span class="role-badge role-${u.role}">${u.role}</span></td>
+          <td style="color:#666">${u.badgeId || "—"}</td>
+          <td style="color:#666;font-size:0.75rem">${u.department || "—"}</td>
+          <td>${caHtml}</td>
+          <td style="color:#555;font-size:0.75rem">${date}</td>
+          <td>
+            <div class="actions">
+              ${caBtn}
+              <button class="btn-action btn-delete" onclick="deleteUser('${u._id}', '${u.fullName}')">DELETE</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join("");
+  }
+
+  async function grantCA(id) {
+    try {
+      const res = await fetch(`${API}/admin/users/${id}/grant-ca`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      showToast(data.message);
+      loadUsers();
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  async function revokeCA(id) {
+    try {
+      const res = await fetch(`${API}/admin/users/${id}/revoke-ca`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      showToast(data.message);
+      loadUsers();
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  async function deleteUser(id, name) {
+    if (!confirm(`Delete user "${name}"? This cannot be undone.`)) return;
+    try {
+      const res = await fetch(`${API}/admin/users/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      showToast("User deleted");
+      loadUsers();
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  function showToast(msg, isError = false) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = isError ? "show error" : "show";
+    setTimeout(() => t.className = "", 3000);
+  }
+
+  // Download cert with auth header using fetch + blob
+  async function addAuthHeader(e, el) {
+    e.preventDefault();
+    const url = el.href;
+    try {
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) { showToast("Failed to download cert", true); return; }
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = el.href.split("/").slice(-2)[0] + "_ca_cert.pem";
+      a.click();
+    } catch {
+      showToast("Download failed", true);
+    }
+  }
+</script>
+</body>
+</html>
