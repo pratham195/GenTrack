@@ -8,3 +8,10 @@ fabric-wallet/
 *.pem
 *.key
 __pycache__/fabric-samples/
+fabric-samples/
+install-fabric.sh
+start.txt
+fabric-samples/
+install-fabric.sh
+start.txt
+node_modules/
